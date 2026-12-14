@@ -59,7 +59,7 @@ test "sum" {
     x + y
   }
 
-  fn sum(xs : ArrayView[@adapton.Cell[Int]]) -> @adapton.Thunk[Int] {
+  fn sum(xs : ArrayView[@adapton.Cell[Int32]]) -> @adapton.Thunk[Int32] {
     match xs {
       [] => panic()
       [x, y] => @adapton.Thunk::new(fn() { add(x.get(), y.get()) })
@@ -72,7 +72,7 @@ test "sum" {
     }
   }
 
-  fn acc_sum(xs : Array[@adapton.Cell[Int]]) {
+  fn acc_sum(xs : Array[@adapton.Cell[Int32]]) {
     xs.fold(init=0, (acc, x) => x.get() + acc)
   }
 
@@ -96,12 +96,12 @@ test "sum" {
 
 ///|
 priv enum Formula {
-  Num(Int)
+  Num(Int32)
   Plus(@adapton.Cell[Formula], @adapton.Cell[Formula])
 }
 
 ///|
-impl Eq for Formula with equal(self, other) {
+impl Eq for Formula with fn equal(self, other) {
   match (self, other) {
     (Num(x1), Num(x2)) => x1 == x2
     (Plus(x1, y1), Plus(x2, y2)) => x1.get() == x2.get() && x1.get() == x2.get()

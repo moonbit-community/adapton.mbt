@@ -35,4 +35,3 @@ pub impl[A] Hash for Thunk[A]
 
 // Traits
 trait Source
-
