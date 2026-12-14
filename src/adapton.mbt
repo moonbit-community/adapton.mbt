@@ -58,7 +58,7 @@ fn &Target::dirty(self : Node) -> Unit {
   match self.flag() {
     Clean => {
       self.set_flag(Dirty)
-      for dependent in self.incoming_edges() {
+      for dependent in Source::incoming_edges(self) {
         &Target::dirty(dependent)
       }
     }
@@ -80,7 +80,7 @@ fn &Target::propagate(self : Node) -> Bool {
         [..] as xs =>
           if any(xs, &Target::propagate) {
             self.outgoing_edges().clear()
-            self.incoming_edges().clear()
+            Source::incoming_edges(self).clear()
             self.update()
           } else {
             false
@@ -173,7 +173,7 @@ pub fn[A] cell(value : A) -> Cell[A] {
 pub fn[A : Eq] Cell::set(self : Cell[A], value : A) -> Unit {
   if self.value != value {
     self.value = value
-    for dependent in self.incoming_edges() {
+    for dependent in Source::incoming_edges(self) {
       &Target::dirty(dependent)
     }
   }
@@ -194,7 +194,7 @@ pub fn[A : Eq] Thunk::get(self : Thunk[A]) -> A {
     target.outgoing_edges().push(self)
   }
   match self.value {
-    None => self.update() |> ignore
+    None => Target::update(self) |> ignore
     Some(_) => &Target::propagate(self) |> ignore
   }
   self.value.unwrap()
